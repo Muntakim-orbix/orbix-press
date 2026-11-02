@@ -1,0 +1,524 @@
+/* ERP modules: stock, purchasing, equipment, people, payroll and expenses.
+ * Built on the shared tokens in refinements.css; no new colors except status. */
+:root {
+  --good: #1f7a45;
+  --good-soft: #e7f5ec;
+  --danger: #b4232c;
+  --danger-soft: #fdecec;
+  --neutral-soft: #f0f0f3;
+}
+:root[data-theme="dark"] {
+  --good: #6fd29a;
+  --good-soft: #10291b;
+  --danger: #ff8a8f;
+  --danger-soft: #3a1416;
+  --neutral-soft: #222226;
+}
+
+/* Grouped sidebar navigation scrolls on its own so the profile stays reachable. */
+.sidebar nav.grouped-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  gap: 0;
+  margin: 0 -6px;
+  padding: 0 6px 12px;
+}
+.sidebar nav .nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.grouped-nav .nav-group {
+  gap: 2px;
+}
+.grouped-nav .nav-caption {
+  display: block;
+  margin: 18px 13px 7px;
+}
+.grouped-nav .nav-group:first-child .nav-caption {
+  margin-top: 4px;
+}
+.grouped-nav button {
+  min-height: 40px;
+  padding: 9px 13px;
+}
+.sidebar:has(.grouped-nav) .workspace-label {
+  padding-bottom: 14px;
+}
+.sidebar:has(.grouped-nav) .sidebar-bottom {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+/* Scrolling tables contain their visually hidden labels, so they cannot widen the page. */
+.table-wrap {
+  position: relative;
+}
+.sr-only {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.block {
+  display: block;
+}
+
+.heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.heading-actions select,
+.heading-actions input {
+  width: auto;
+}
+.stats-grid.four {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+.erp-stat > strong {
+  font-size: clamp(24px, 2.1vw, 32px);
+  overflow-wrap: anywhere;
+}
+
+.erp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  margin-bottom: 14px;
+}
+.erp-toolbar .search-field {
+  margin: 0;
+  flex: 1 1 280px;
+}
+.check-label {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  min-height: 44px;
+}
+.check-label input {
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  accent-color: var(--ring);
+}
+.chip-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 14px;
+  margin-bottom: 4px;
+  scrollbar-width: thin;
+}
+.chip {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.chip:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+.chip[aria-pressed="true"] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--panel);
+}
+
+/* Tables */
+th.num,
+td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+td.wrap {
+  white-space: normal;
+  min-width: 200px;
+  max-width: 340px;
+}
+td.row-actions,
+.row-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  align-items: center;
+}
+td.row-actions {
+  display: table-cell;
+  text-align: right;
+}
+td.row-actions > * + * {
+  margin-left: 6px;
+}
+td .text-button,
+td .secondary,
+td .primary {
+  min-height: 36px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  font-size: 12px;
+}
+tfoot td {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  background: var(--chrome);
+}
+
+/* Status: always icon + label, color is secondary. */
+.badge.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.badge.good {
+  color: var(--good);
+  background: var(--good-soft);
+  border-color: transparent;
+}
+.badge.danger {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: transparent;
+}
+.badge.neutral {
+  color: var(--muted);
+  background: var(--neutral-soft);
+  border-color: transparent;
+}
+.badge.status.warning {
+  border-color: transparent;
+}
+
+/* Dialog forms */
+.erp-modal.wide-modal {
+  width: 640px;
+}
+.erp-modal > label,
+.erp-modal > .check-label {
+  margin: 16px 0;
+}
+.erp-modal > .muted:not(.small-text) {
+  margin-bottom: 8px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0 6px;
+}
+.form-grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.form-grid .span-2 {
+  grid-column: span 2;
+}
+.erp-segmented {
+  display: flex;
+  margin: 18px 0 4px;
+}
+.erp-segmented button {
+  flex: 1;
+  justify-content: center;
+  font-size: 12px;
+  min-height: 38px;
+}
+.line-items {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px 6px;
+  margin: 18px 0 0;
+}
+.line-items legend {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 6px;
+}
+.line-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 104px 44px;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+.line-item label {
+  font-size: 12px;
+}
+
+/* Equipment */
+.machine-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+}
+.machine-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+.machine-head h3 {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.machine-head p {
+  font-size: 12px;
+  margin-top: 4px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0;
+}
+.facts dt {
+  font-size: 11px;
+  color: var(--muted);
+}
+.facts dd {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.machine-actions {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.machine-actions label {
+  flex: 1;
+  font-size: 12px;
+}
+
+/* Overview attention list */
+.attention-panel {
+  margin: 0 0 28px;
+}
+.attention-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.attention-list li + li {
+  border-top: 1px solid var(--line);
+}
+.attention-list button {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 20px;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 14px 10px;
+  border-radius: 12px;
+  color: var(--muted);
+}
+.attention-list button:hover {
+  background: var(--bg);
+}
+.attention-list .badge {
+  justify-self: start;
+}
+.attention-list strong {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 550;
+}
+.attention-list small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.order-actions strong {
+  color: var(--text);
+}
+.order-actions small {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+/* Payroll */
+.run-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+}
+.run-bar p {
+  margin-top: 8px;
+}
+.payslip {
+  margin: 22px 0 0;
+}
+.payslip > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.payslip dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.payslip .total {
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+  padding-top: 12px;
+  font-weight: 650;
+}
+.payslip .muted {
+  font-size: 12px;
+}
+.footnote {
+  margin-top: 16px;
+  max-width: 900px;
+}
+
+/* Expenses: one series, one hue. Values stay in text ink. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-bottom: 28px;
+}
+.bar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+.bar-row:hover,
+.bar-row[aria-pressed="true"] {
+  background: var(--bg);
+}
+.bar-label {
+  font-size: 13px;
+}
+.bar-value {
+  font-size: 13px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.bar-track {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--neutral-soft);
+  overflow: hidden;
+}
+.bar-track span {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 4px;
+  background: var(--ring);
+}
+.bar-row[aria-pressed="true"] .bar-label {
+  font-weight: 600;
+}
+.inline-label select {
+  min-width: 170px;
+}
+
+@media (max-width: 1100px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  /* The mobile bottom bar scrolls horizontally; groups flatten into it. */
+  .sidebar nav.grouped-nav {
+    overflow-y: visible;
+    margin: 0;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    gap: 4px;
+  }
+  /* Every role's sections flatten into the single bottom bar. */
+  .sidebar nav .nav-group {
+    display: contents;
+  }
+  .grouped-nav .nav-caption {
+    display: none;
+  }
+  .grouped-nav button {
+    min-height: 54px;
+    padding: 7px 9px;
+  }
+  .sidebar:has(.grouped-nav) .sidebar-bottom {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .page-heading:has(.heading-actions) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .heading-actions {
+    justify-content: flex-start;
+  }
+  .stats-grid.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .erp-stat > strong {
+    font-size: 21px;
+  }
+  .form-grid,
+  .form-grid.three {
+    grid-template-columns: 1fr;
+  }
+  .form-grid .span-2 {
+    grid-column: auto;
+  }
+  .line-item {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+  }
+  .line-item label:first-child {
+    grid-column: 1 / -1;
+  }
+  .machine-grid {
+    grid-template-columns: 1fr;
+  }
+  .attention-list button {
+    grid-template-columns: minmax(0, 1fr) 20px;
+  }
+  .attention-list .badge {
+    grid-column: 1 / -1;
+  }
+  .order-actions {
+    flex-wrap: wrap;
+  }
+}

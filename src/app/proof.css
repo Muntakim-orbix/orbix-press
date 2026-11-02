@@ -1,0 +1,83 @@
+/* 3D proof dock: playback, timeline, zoom and chapter steps over the stage. */
+.proof-scene .three-preview {
+  cursor: grab;
+  touch-action: none;
+  height: auto;
+  bottom: 92px;
+}
+.proof-scene .three-preview:active {
+  cursor: grabbing;
+}
+.proof-scene .three-preview:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
+}
+.proof-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: min(620px, calc(100% - 24px));
+  display: grid;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: var(--chrome);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+.proof-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.proof-play {
+  color: var(--text);
+}
+.proof-scrub {
+  flex: 1;
+  min-width: 80px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--ring);
+}
+.proof-clock {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 30px;
+}
+.proof-chapters {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.proof-chapters .chip {
+  min-height: 32px;
+  padding: 5px 12px;
+}
+.proof-hint {
+  margin-left: auto;
+  padding-left: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .proof-hint {
+    display: none;
+  }
+  .proof-scene .three-preview {
+    bottom: 96px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .proof-dock {
+    backdrop-filter: none;
+    background: var(--panel);
+  }
+}

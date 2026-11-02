@@ -1,0 +1,13 @@
+node_modules
+.next
+tsconfig.tsbuildinfo
+.DS_Store
+.vercel
+.claude
+# Not part of the web app: a separate Remotion project, local snapshots and scratch output.
+role-demo
+archive
+tmp
+output
+.agents
+skills-lock.json

@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+tsconfig.tsbuildinfo
+.DS_Store
+.vercel
+.env*.local
+.env*
+
+# Local backups: git history replaces them (see archive/BACKUPS.md).
+archive/*.tar.gz
+archive/*.sha256
+# Scratch renders and client deliverables (proposals, quotations) stay out of the code repository.
+tmp/
+output/
+# Agent skill docs, reinstalled from skills-lock.json.
+.agents/
