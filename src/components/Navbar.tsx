@@ -51,6 +51,19 @@ function useAppearance(): [Appearance, (a: Appearance) => void] {
   return [appearance, setAppearance];
 }
 
+/** Whether the page is dark right now: chosen Dark, or Automatic on a dark system. */
+function useIsDark(appearance: Appearance) {
+  const [systemDark, setSystemDark] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    setSystemDark(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return appearance === "dark" || (appearance === "system" && systemDark);
+}
+
 const ROLE_PROFILES: Record<
   Exclude<UserRole, "guest">,
   { initials: string; name: string; title: string; tint: string }
@@ -103,6 +116,7 @@ export const Navbar: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const [appearance, setAppearance] = useAppearance();
+  const isDark = useIsDark(appearance);
 
   // Keep the document language in sync for screen readers and hyphenation.
   useEffect(() => {
@@ -236,7 +250,7 @@ export const Navbar: React.FC = () => {
                 }`}
               >
                 <PackageCheck className="w-4 h-4" />
-                <span className="hidden md:inline">{t.nav.myOrders}</span>
+                <span className="hidden md:inline lg:hidden xl:inline">{t.nav.myOrders}</span>
                 <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-slate-900/[0.08] text-slate-700 text-[11px] font-semibold tabular-nums inline-flex items-center justify-center">
                   {orders.length}
                 </span>
@@ -265,6 +279,16 @@ export const Navbar: React.FC = () => {
                   {pendingReviewsCount}
                 </span>
               )}
+            </button>
+
+            {/* Day / night */}
+            <button
+              onClick={() => setAppearance(isDark ? "light" : "dark")}
+              aria-label={isDark ? "Switch to day mode" : "Switch to night mode"}
+              title={isDark ? "Day mode" : "Night mode"}
+              className="press w-9 h-9 rounded-full inline-flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-900/[0.05]"
+            >
+              {isDark ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
             </button>
 
             {/* Account & demo menu */}
