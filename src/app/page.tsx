@@ -8,6 +8,7 @@ import { DesignStudio } from "@/components/DesignStudio";
 import { CustomerPortal } from "@/components/CustomerPortal";
 import { StaffPortal } from "@/components/StaffPortal";
 import { AuthModal } from "@/components/AuthModal";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Printer, ShieldCheck, Globe, CheckCircle2 } from "lucide-react";
 
 export default function HomePage() {
@@ -56,14 +57,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-8">
           <div className="grid grid-cols-2 md:grid-cols-12 gap-x-6 gap-y-8">
             <div className="col-span-2 md:col-span-5 space-y-3">
-              <div className="flex items-center gap-2.5">
-                <span className="theme-fixed w-7 h-7 rounded-[9px] bg-gradient-to-b from-slate-800 to-slate-950 flex items-center justify-center shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.22)]">
-                  <Printer className="w-3.5 h-3.5 text-white" />
-                </span>
-                <span className="text-[14px] font-semibold text-slate-900 tracking-tight">
-                  CetakPro Malaysia
-                </span>
-              </div>
+              <BrandLogo compact />
               <p className="leading-relaxed max-w-sm">
                 Commercial offset, HP Indigo digital and large-format printing
                 for Kuala Lumpur, Shah Alam, Penang and Johor Bahru.

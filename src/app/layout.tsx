@@ -18,12 +18,12 @@ const designSerif = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: "CetakPro Malaysia — Design, proof and print",
+  title: "ORBIX PRESS — Management System",
   description:
     "Design visiting cards, brochures, 2027 calendars and banners online, proof them to the millimetre and track every job from press to doorstep. English, Bahasa Melayu and 中文.",
   appleWebApp: {
     capable: true,
-    title: "CetakPro",
+    title: "ORBIX PRESS",
     statusBarStyle: "default",
   },
 };

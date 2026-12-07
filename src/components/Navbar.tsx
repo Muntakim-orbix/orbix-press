@@ -21,6 +21,7 @@ import {
   Home,
   PenTool,
 } from "lucide-react";
+import { BrandLogo } from "./BrandLogo";
 
 type Appearance = "system" | "light" | "dark";
 const THEME_KEY = "cetakpro-theme";
@@ -219,12 +220,7 @@ export const Navbar: React.FC = () => {
             className="press flex items-center gap-2.5 text-left shrink-0 rounded-xl"
             aria-label={`${t.brandName} — ${t.nav.home}`}
           >
-            <span className="theme-fixed w-8 h-8 rounded-[10px] bg-gradient-to-b from-slate-800 to-slate-950 flex items-center justify-center shadow-apple-sm shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.22)]">
-              <Printer className="w-4 h-4 text-white" strokeWidth={2.2} />
-            </span>
-            <span className="text-[17px] font-semibold tracking-tight text-slate-900">
-              {t.brandName}
-            </span>
+            <BrandLogo compact />
           </button>
 
           {/* Product navigation (desktop) */}
