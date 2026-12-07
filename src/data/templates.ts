@@ -1,3 +1,4 @@
+// TODO(phase-0): narrow this legacy lookup when the component is refactored.
 import { CanvasElement, DesignTemplate } from "@/types/press";
 import { photo } from "./imageLibrary";
 
@@ -575,8 +576,8 @@ const brHalal = (() => {
     ...halls.flatMap(([letter, title, sub], i) => {
       const y = 16 + i * 14;
       return [
-        L.body("front", P1, y, 5, letter, { fontSize: 22, fontWeight: "bold", color: green, lineHeight: 1 }),
-        L.body("front", 11, y, 22, title, {
+        L.body("front", P1, y, 5, letter!, { fontSize: 22, fontWeight: "bold", color: green, lineHeight: 1 }),
+        L.body("front", 11, y, 22, title!, {
           fontSize: 11,
           fontWeight: "semibold",
           color: ink,
@@ -595,8 +596,8 @@ const brHalal = (() => {
     ...programme.flatMap(([date, title, sub], i) => {
       const y = 17 + i * 18;
       return [
-        L.body("back", P1, y, 7, date, { fontSize: 14, fontWeight: "bold", color: green, lineHeight: 1.05 }),
-        L.body("back", 12, y, 21, title, {
+        L.body("back", P1, y, 7, date!, { fontSize: 14, fontWeight: "bold", color: green, lineHeight: 1.05 }),
+        L.body("back", 12, y, 21, title!, {
           fontSize: 10.5,
           fontWeight: "semibold",
           color: ink,
@@ -1002,8 +1003,8 @@ const banSummit = (() => {
     ...agenda.flatMap(([time, title, sub], i) => {
       const y = 11 + i * 9;
       return [
-        L.body("back", 8, y, 16, time, { fontSize: 16, fontWeight: "semibold", color: night }),
-        L.heading("back", 26, y, 66, title, {
+        L.body("back", 8, y, 16, time!, { fontSize: 16, fontWeight: "semibold", color: night }),
+        L.heading("back", 26, y, 66, title!, {
           fontSize: 16,
           color: night,
           subContent: sub,

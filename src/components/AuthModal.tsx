@@ -1,4 +1,5 @@
 "use client";
+// TODO(phase-0): narrow this legacy lookup when the component is refactored.
 
 import React, { useEffect, useRef, useState } from "react";
 import { usePress } from "@/context/PressContext";
@@ -59,10 +60,10 @@ export const AuthModal: React.FC = () => {
         const last = els[els.length - 1];
         if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
-          last.focus();
+          last!.focus();
         } else if (!e.shiftKey && document.activeElement === last) {
           e.preventDefault();
-          first.focus();
+          first!.focus();
         }
       }
     };
@@ -95,18 +96,20 @@ export const AuthModal: React.FC = () => {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 animate-fade-in"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) setAuthModalOpen(false);
-      }}
-    >
+    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 animate-fade-in">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Close sign in dialog"
+        onClick={() => setAuthModalOpen(false)}
+        className="absolute inset-0 w-full h-full cursor-default bg-transparent"
+      />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-dialog-title"
-        className="bg-white rounded-t-[28px] sm:rounded-[28px] max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-apple-xl animate-sheet-in sm:animate-pop-in pb-[env(safe-area-inset-bottom)]"
+        className="relative bg-white rounded-t-[28px] sm:rounded-[28px] max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-apple-xl animate-sheet-in sm:animate-pop-in pb-[env(safe-area-inset-bottom)]"
       >
         <div aria-hidden="true" className="sm:hidden flex justify-center pt-2">
           <span className="w-9 h-[5px] rounded-full bg-slate-300" />
@@ -159,10 +162,11 @@ export const AuthModal: React.FC = () => {
           <form onSubmit={handleCustomerSubmit} className="space-y-3.5 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="font-bold text-slate-700 block mb-1">
+                <label htmlFor="auth-name" className="font-bold text-slate-700 block mb-1">
                   Full Name / Nama Penuh
                 </label>
                 <input
+                  id="auth-name"
                   type="text"
                   required
                   value={name}
@@ -171,10 +175,11 @@ export const AuthModal: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="font-bold text-slate-700 block mb-1">
+                <label htmlFor="auth-company" className="font-bold text-slate-700 block mb-1">
                   Company (SSM Sdn Bhd / Enterprise)
                 </label>
                 <input
+                  id="auth-company"
                   type="text"
                   required
                   value={company}
@@ -186,10 +191,11 @@ export const AuthModal: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="font-bold text-slate-700 block mb-1">
+                <label htmlFor="auth-email" className="font-bold text-slate-700 block mb-1">
                   Corporate Email
                 </label>
                 <input
+                  id="auth-email"
                   type="email"
                   required
                   value={email}
@@ -198,10 +204,11 @@ export const AuthModal: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="font-bold text-slate-700 block mb-1">
+                <label htmlFor="auth-phone" className="font-bold text-slate-700 block mb-1">
                   Phone / WhatsApp (+60)
                 </label>
                 <input
+                  id="auth-phone"
                   type="text"
                   required
                   value={phone}
@@ -213,10 +220,11 @@ export const AuthModal: React.FC = () => {
 
             {tab === "register" && (
               <div>
-                <label className="font-bold text-slate-700 block mb-1">
+                <label htmlFor="auth-address" className="font-bold text-slate-700 block mb-1">
                   Delivery Address (Malaysia)
                 </label>
                 <input
+                  id="auth-address"
                   type="text"
                   required
                   value={address}

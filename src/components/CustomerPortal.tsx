@@ -1,4 +1,5 @@
 "use client";
+// TODO(phase-0): narrow this legacy lookup when the component is refactored.
 
 import React, { useState } from "react";
 import { usePress } from "@/context/PressContext";
@@ -12,14 +13,12 @@ import { DesignTemplate } from "@/types/press";
 import {
   PackageCheck,
   Clock,
-  CheckCircle2,
   Truck,
   Sparkles,
   RefreshCw,
   Edit3,
   PlusCircle,
   Printer,
-  ShieldCheck,
   MapPin,
   FileText,
   ArrowRight,
@@ -128,14 +127,14 @@ export const CustomerPortal: React.FC = () => {
     if (!chosenDesign) return;
     const preset =
       DIMENSION_PRESETS.find((d) => d.id === chosenDesign.dimensionId) ||
-      DIMENSION_PRESETS[0];
+      DIMENSION_PRESETS[0]!;
 
     const created = createOrderFromDesign({
       product: chosenDesign.product,
       design: chosenDesign,
       dimensionLabel: preset.displayLabel,
-      paperStock: stockList[newOrderStockIdx]?.label || stockList[0].label,
-      finishing: newOrderFinish,
+      paperStock: stockList[newOrderStockIdx]?.label || stockList[0]!.label,
+      finishing: newOrderFinish!,
       quantity: newOrderQty,
       totalRm: calcNewOrderTotalRm,
       deliveryMethod: newOrderDelivery,
@@ -650,7 +649,7 @@ export const CustomerPortal: React.FC = () => {
                           const design =
                             allAvailableDesigns.find(
                               (d) => d.id === ord.designId
-                            ) || allAvailableDesigns[0];
+                            ) || allAvailableDesigns[0]!;
                           createOrderFromDesign({
                             product: ord.product,
                             design,
@@ -798,10 +797,11 @@ export const CustomerPortal: React.FC = () => {
             className="space-y-4 text-xs sm:text-sm"
           >
             <div className="space-y-3">
-              <label className="font-bold text-slate-700 block">
+              <label htmlFor="cp-design" className="font-bold text-slate-700 block">
                 1. Choose Saved / AI / Store Design Artwork
               </label>
               <select
+                id="cp-design"
                 value={selectedDesignId}
                 onChange={(e) => {
                   const nextId = e.target.value;
@@ -835,10 +835,11 @@ export const CustomerPortal: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="font-bold text-slate-700 block mb-1.5">
+                <label htmlFor="cp-stock" className="font-bold text-slate-700 block mb-1.5">
                   2. Paper / Material Stock
                 </label>
                 <select
+                  id="cp-stock"
                   value={newOrderStockIdx}
                   onChange={(e) => setNewOrderStockIdx(Number(e.target.value))}
                   className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-800 bg-white"
@@ -852,10 +853,11 @@ export const CustomerPortal: React.FC = () => {
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1.5">
+                <label htmlFor="cp-finish" className="font-bold text-slate-700 block mb-1.5">
                   3. Finishing & Post-Press
                 </label>
                 <select
+                  id="cp-finish"
                   value={newOrderFinish}
                   onChange={(e) => setNewOrderFinish(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-800 bg-white"
@@ -871,10 +873,11 @@ export const CustomerPortal: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="font-bold text-slate-700 block mb-1.5">
+                <label htmlFor="cp-quantity" className="font-bold text-slate-700 block mb-1.5">
                   4. Quantity
                 </label>
                 <input
+                  id="cp-quantity"
                   type="number"
                   min={1}
                   max={20000}
@@ -889,10 +892,11 @@ export const CustomerPortal: React.FC = () => {
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1.5">
+                <label htmlFor="cp-delivery" className="font-bold text-slate-700 block mb-1.5">
                   5. Malaysian Delivery Method
                 </label>
                 <select
+                  id="cp-delivery"
                   value={newOrderDelivery}
                   onChange={(e) => setNewOrderDelivery(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-800 bg-white"

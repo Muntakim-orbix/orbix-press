@@ -9,7 +9,7 @@ import { CustomerPortal } from "@/components/CustomerPortal";
 import { StaffPortal } from "@/components/StaffPortal";
 import { AuthModal } from "@/components/AuthModal";
 import { BrandLogo } from "@/components/BrandLogo";
-import { Printer, ShieldCheck, Globe, CheckCircle2 } from "lucide-react";
+import { ShieldCheck, Globe, CheckCircle2 } from "lucide-react";
 
 export default function HomePage() {
   const { activeView, setActiveView, openStudioWithProduct, setRole } =

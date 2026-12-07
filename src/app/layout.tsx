@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
+import { headers } from "next/headers";
 import "./globals.css";
 import { PressProvider } from "@/context/PressContext";
 
@@ -44,11 +45,12 @@ export const viewport: Viewport = {
  */
 const appearanceScript = `(function(){try{var t=localStorage.getItem('cetakpro-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();`;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html
       lang="en"
@@ -56,7 +58,7 @@ export default function RootLayout({
       className={`${designSans.variable} ${designSerif.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: appearanceScript }} />
+        <script nonce={nonce}>{appearanceScript}</script>
       </head>
       <body className="min-h-screen flex flex-col bg-canvas text-slate-900 antialiased">
         <PressProvider>{children}</PressProvider>

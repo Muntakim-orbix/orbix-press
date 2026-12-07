@@ -1,4 +1,5 @@
 "use client";
+// TODO(phase-0): narrow this legacy lookup when the component is refactored.
 
 import React from "react";
 import { CanvasElement } from "@/types/press";
@@ -168,7 +169,7 @@ const qrPath = (seed: string) => {
       for (let x = 0; x < 7; x++) {
         const ring = x === 0 || y === 0 || x === 6 || y === 6;
         const core = x >= 2 && x <= 4 && y >= 2 && y <= 4;
-        if (ring || core) cell(ox + x, oy + y);
+        if (ring || core) cell(ox! + x, oy! + y);
       }
   });
 
@@ -268,7 +269,7 @@ const HolidayNotes: React.FC<{
           return (
             <p key={h.date} className="truncate">
               <span style={{ color: accent, fontWeight: 700 }} className="tabular-nums">
-                {showMonth ? `${Number(d)} ${MONTH_NAMES_MS[Number(m) - 1].slice(0, 3)}` : d}
+                {showMonth ? `${Number(d)} ${MONTH_NAMES_MS[Number(m) - 1]!.slice(0, 3)}` : d}
               </span>
               <span style={{ opacity: 0.8 }}>
                 {"  "}
@@ -320,7 +321,7 @@ const FullMonth: React.FC<{
               fontFamily: resolveFont("sans-serif"),
             }}
           >
-            {pad2(month + 1)} — {MONTH_NAMES_EN[month].toUpperCase()}
+            {pad2(month + 1)} — {MONTH_NAMES_EN[month]!.toUpperCase()}
           </p>
           <p
             style={{

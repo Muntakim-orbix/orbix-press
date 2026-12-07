@@ -1,3 +1,4 @@
+// TODO(phase-0): narrow this legacy lookup when the component is refactored.
 /** Helpers shared by the studio editor, its panels and its toolbar.
  * Layers keep CetakPro's CanvasElement shape (percent boxes, canvas px type),
  * so thumbnails, the 3D proof and orders read them unchanged. */
@@ -58,7 +59,7 @@ export const elementId = () => `el-${Date.now().toString(36)}${(counter++).toStr
 export function readableInk(bg: string) {
   const m = /^#?([0-9a-f]{6})$/i.exec(bg.trim());
   if (!m) return "#0f172a";
-  const n = parseInt(m[1], 16);
+  const n = parseInt(m[1]!, 16);
   const lin = (c: number) => {
     const s = c / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
@@ -115,7 +116,7 @@ export function describe(el: CanvasElement) {
   if (el.type === "calendar-grid") return "Calendar grid";
   if (el.type === "divider") return "Line";
   if (el.type === "qr") return "QR code";
-  const words = (el.content || el.subContent || "").split("\n")[0].trim();
+  const words = (el.content || el.subContent || "").split("\n")[0]!.trim();
   if (words) return words.slice(0, 32);
   return el.type === "shape" ? "Colour block" : "Text";
 }

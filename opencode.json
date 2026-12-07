@@ -23,7 +23,14 @@
       "*.env.local*": "deny",
       "printenv*": "deny",
       "env": "deny",
-      "sudo*": "deny"
+      "sudo*": "deny",
+      "gh *": "deny",
+      "git remote*": "deny",
+      "npm publish*": "deny",
+      "npm login*": "deny",
+      "security *": "deny",
+      "ssh *": "deny",
+      "scp *": "deny"
     }
   }
 }

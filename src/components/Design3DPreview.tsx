@@ -1,4 +1,5 @@
 "use client";
+// TODO(phase-0): narrow this legacy lookup when the component is refactored.
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -426,7 +427,7 @@ export const Design3DStage: React.FC<{
   useLayoutEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setStageW(entry.contentRect.width));
+    const ro = new ResizeObserver(([entry]) => setStageW(entry!.contentRect.width));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -471,7 +472,7 @@ export const Design3DStage: React.FC<{
   const faceYaw = (sideIdx: number) =>
     kind === "brochure" ? (sideIdx === 0 ? 180 : 0) : sideIdx === 0 ? 0 : 180;
   const sideLabel = (i: number) =>
-    preset.sides[i]?.labelEn.split("(")[0].trim() || (i === 0 ? "Front" : "Back");
+    preset.sides[i]?.labelEn.split("(")[0]!.trim() || (i === 0 ? "Front" : "Back");
 
   const btn =
     "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-medium bg-white/10 hover:bg-white/20 text-white ring-1 ring-white/15 transition";
@@ -588,12 +589,17 @@ export const Design3DModal: React.FC<{
       role="dialog"
       aria-modal="true"
       aria-label="3D preview"
-      onClick={onClose}
       className="theme-fixed fixed inset-0 z-[70] bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-fade-in"
     >
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Close 3D preview backdrop"
+        onClick={onClose}
+        className="absolute inset-0 w-full h-full cursor-default bg-transparent"
+      />
       <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-4xl rounded-[24px] bg-[#1c1c1e] ring-1 ring-white/10 shadow-2xl p-4 sm:p-5 space-y-3"
+        className="relative w-full max-w-4xl rounded-[24px] bg-[#1c1c1e] ring-1 ring-white/10 shadow-2xl p-4 sm:p-5 space-y-3"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

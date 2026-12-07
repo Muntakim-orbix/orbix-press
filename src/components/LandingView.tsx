@@ -400,9 +400,10 @@ export const LandingView: React.FC = () => {
                 {/* Artwork stage */}
                 {activeSample && (
                   <div className="mx-4 sm:mx-6 mt-6 rounded-[20px] bg-slate-50 px-5 sm:px-8 pt-6 sm:pt-8 pb-5">
-                    <div
+                    <button
+                      type="button"
                       onClick={() => openStudioWithProduct(srv.id, "store", activeSample)}
-                      className="cursor-pointer transition-transform duration-500 ease-spring group-hover:scale-[1.015]"
+                      className="block w-full text-left cursor-pointer transition-transform duration-500 ease-spring group-hover:scale-[1.015]"
                       title="Open this design in the Studio"
                     >
                       <ArtworkThumbnail
@@ -410,7 +411,7 @@ export const LandingView: React.FC = () => {
                         design={activeSample}
                         bothSides
                       />
-                    </div>
+                    </button>
 
                     <div className="mt-5 flex items-center justify-between gap-3">
                       <p className="text-[13px] text-slate-600 truncate min-w-0">

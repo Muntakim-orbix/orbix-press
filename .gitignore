@@ -4,8 +4,12 @@ out
 tsconfig.tsbuildinfo
 .DS_Store
 .vercel
-.env*.local
 .env*
+!.env.example
+playwright-report/
+test-results/
+coverage/
+.data/
 
 # Local backups: git history replaces them (see archive/BACKUPS.md).
 archive/*.tar.gz

@@ -700,10 +700,11 @@ export const StaffPortal: React.FC = () => {
                   className="space-y-3 text-xs"
                 >
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">
+                    <label htmlFor="cal-title" className="font-bold text-slate-700 block mb-1">
                       Task / Press Run Title
                     </label>
                     <input
+                      id="cal-title"
                       type="text"
                       required
                       placeholder="e.g., Roland Banner Batch Print (20 pcs)"
@@ -714,10 +715,11 @@ export const StaffPortal: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="font-bold text-slate-700 block mb-1">
+                      <label htmlFor="cal-date" className="font-bold text-slate-700 block mb-1">
                         Date
                       </label>
                       <input
+                        id="cal-date"
                         type="date"
                         value={calDate}
                         onChange={(e) => setCalDate(e.target.value)}
@@ -725,10 +727,11 @@ export const StaffPortal: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <label className="font-bold text-slate-700 block mb-1">
+                      <label htmlFor="cal-category" className="font-bold text-slate-700 block mb-1">
                         Category
                       </label>
                       <select
+                        id="cal-category"
                         value={calCategory}
                         onChange={(e) =>
                           setCalCategory(
@@ -746,10 +749,11 @@ export const StaffPortal: React.FC = () => {
                     </div>
                   </div>
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">
+                    <label htmlFor="cal-slot" className="font-bold text-slate-700 block mb-1">
                       Time Slot
                     </label>
                     <input
+                      id="cal-slot"
                       type="text"
                       value={calSlot}
                       onChange={(e) => setCalSlot(e.target.value)}
@@ -757,10 +761,11 @@ export const StaffPortal: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">
+                    <label htmlFor="cal-assignee" className="font-bold text-slate-700 block mb-1">
                       Assigned Operator / Machine
                     </label>
                     <input
+                      id="cal-assignee"
                       type="text"
                       value={calAssignee}
                       onChange={(e) => setCalAssignee(e.target.value)}
@@ -1070,10 +1075,11 @@ export const StaffPortal: React.FC = () => {
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">
+                    <label htmlFor="dtp-order-number" className="font-bold text-slate-700 block mb-1">
                       Linked Order Number
                     </label>
                     <input
+                      id="dtp-order-number"
                       type="text"
                       value={dtpOrderNum}
                       onChange={(e) => setDtpOrderNum(e.target.value)}
@@ -1081,10 +1087,11 @@ export const StaffPortal: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">
+                    <label htmlFor="dtp-product" className="font-bold text-slate-700 block mb-1">
                       Product Category
                     </label>
                     <select
+                      id="dtp-product"
                       value={dtpProduct}
                       onChange={(e) =>
                         setDtpProduct(e.target.value as ProductCategory)
@@ -1100,10 +1107,11 @@ export const StaffPortal: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">
+                  <label htmlFor="dtp-title" className="font-bold text-slate-700 block mb-1">
                     Artwork Submission Title
                   </label>
                   <input
+                    id="dtp-title"
                     type="text"
                     required
                     value={dtpTitle}
@@ -1114,10 +1122,11 @@ export const StaffPortal: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">
+                    <label htmlFor="dtp-client" className="font-bold text-slate-700 block mb-1">
                       Client / Company Name
                     </label>
                     <input
+                      id="dtp-client"
                       type="text"
                       required
                       value={dtpClient}
@@ -1126,10 +1135,11 @@ export const StaffPortal: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">
+                    <label htmlFor="dtp-dimensions" className="font-bold text-slate-700 block mb-1">
                       Trim & Bleed Dimensions
                     </label>
                     <input
+                      id="dtp-dimensions"
                       type="text"
                       required
                       value={dtpDim}
@@ -1162,10 +1172,11 @@ export const StaffPortal: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">
+                  <label htmlFor="dtp-notes" className="font-bold text-slate-700 block mb-1">
                     Pre-Press & Color Separation Notes for Admin
                   </label>
                   <textarea
+                    id="dtp-notes"
                     rows={3}
                     value={dtpNotes}
                     onChange={(e) => setDtpNotes(e.target.value)}
@@ -1482,10 +1493,11 @@ export const StaffPortal: React.FC = () => {
                   className="space-y-3 text-xs"
                 >
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">
+                    <label htmlFor="qt-company" className="font-bold text-slate-700 block mb-1">
                       Client Company Name
                     </label>
                     <input
+                      id="qt-company"
                       type="text"
                       required
                       value={qtCompany}
@@ -1495,10 +1507,11 @@ export const StaffPortal: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="font-bold text-slate-700 block mb-1">
+                      <label htmlFor="qt-contact" className="font-bold text-slate-700 block mb-1">
                         Contact Person
                       </label>
                       <input
+                        id="qt-contact"
                         type="text"
                         required
                         value={qtClientName}
@@ -1507,10 +1520,11 @@ export const StaffPortal: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <label className="font-bold text-slate-700 block mb-1">
+                      <label htmlFor="qt-email" className="font-bold text-slate-700 block mb-1">
                         Client Email
                       </label>
                       <input
+                        id="qt-email"
                         type="email"
                         required
                         value={qtEmail}
@@ -1520,10 +1534,11 @@ export const StaffPortal: React.FC = () => {
                     </div>
                   </div>
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">
+                    <label htmlFor="qt-specification" className="font-bold text-slate-700 block mb-1">
                       Item Specification
                     </label>
                     <input
+                      id="qt-specification"
                       type="text"
                       required
                       value={qtDesc}
@@ -1533,10 +1548,11 @@ export const StaffPortal: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <label className="font-bold text-slate-700 block mb-1">
+                      <label htmlFor="qt-product" className="font-bold text-slate-700 block mb-1">
                         Product
                       </label>
                       <select
+                        id="qt-product"
                         value={qtProduct}
                         onChange={(e) =>
                           setQtProduct(e.target.value as ProductCategory)
@@ -1550,10 +1566,11 @@ export const StaffPortal: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="font-bold text-slate-700 block mb-1">
+                      <label htmlFor="qt-quantity" className="font-bold text-slate-700 block mb-1">
                         Quantity
                       </label>
                       <input
+                        id="qt-quantity"
                         type="number"
                         value={qtQty}
                         onChange={(e) =>
@@ -1563,10 +1580,11 @@ export const StaffPortal: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <label className="font-bold text-slate-700 block mb-1">
+                      <label htmlFor="qt-unit-price" className="font-bold text-slate-700 block mb-1">
                         Unit (RM)
                       </label>
                       <input
+                        id="qt-unit-price"
                         type="number"
                         step="0.05"
                         value={qtUnitPrice}

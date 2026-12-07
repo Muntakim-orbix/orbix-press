@@ -5,7 +5,6 @@ import { usePress } from "@/context/PressContext";
 import { TRANSLATIONS } from "@/data/translations";
 import { Language, ProductCategory, UserRole } from "@/types/press";
 import {
-  Printer,
   PackageCheck,
   ShieldCheck,
   RotateCcw,

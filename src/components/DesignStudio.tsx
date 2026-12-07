@@ -1,4 +1,5 @@
 "use client";
+// TODO(phase-0): narrow this legacy lookup when the component is refactored.
 /** Layered design editor: tool rail and panels on the left, a contextual
  * toolbar above the page, direct manipulation on the page (move, resize,
  * rotate, snap, edit text in place) and a side strip below. Gestures preview
@@ -82,7 +83,7 @@ export const DesignStudio: React.FC = () => {
   // ---- Product, size and side --------------------------------------------------
   const productPresets = DIMENSION_PRESETS.filter((d) => d.product === studioProduct);
   const currentPreset =
-    DIMENSION_PRESETS.find((d) => d.id === activeDesign.dimensionId) || productPresets[0] || DIMENSION_PRESETS[0];
+    DIMENSION_PRESETS.find((d) => d.id === activeDesign.dimensionId) || productPresets[0] || DIMENSION_PRESETS[0]!;
   const [widthMm, setWidthMm] = useState(currentPreset.widthMm);
   const [heightMm, setHeightMm] = useState(currentPreset.heightMm);
   const [sideId, setSideId] = useState(currentPreset.sides[0]?.id || "front");
@@ -125,7 +126,7 @@ export const DesignStudio: React.FC = () => {
   );
   const undo = () => {
     if (!past.length) return;
-    const prev = past[past.length - 1];
+    const prev = past[past.length - 1]!;
     setPast(past.slice(0, -1));
     setFuture((f) => [designRef.current, ...f]);
     lastGroup.current = null;
@@ -134,7 +135,7 @@ export const DesignStudio: React.FC = () => {
   };
   const redo = () => {
     if (!future.length) return;
-    const next = future[0];
+    const next = future[0]!;
     setFuture(future.slice(1));
     setPast((p) => [...p, designRef.current]);
     lastGroup.current = null;
@@ -181,7 +182,7 @@ export const DesignStudio: React.FC = () => {
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const observer = new ResizeObserver(([entry]) => setStageSize({ w: entry.contentRect.width, h: entry.contentRect.height }));
+    const observer = new ResizeObserver(([entry]) => setStageSize({ w: entry!.contentRect.width, h: entry!.contentRect.height }));
     observer.observe(el);
     return () => observer.disconnect();
   }, [mode]);
@@ -229,13 +230,13 @@ export const DesignStudio: React.FC = () => {
     edit((d) => {
       const i = d.elements.findIndex((e) => e.id === id);
       if (i < 0) return d;
-      const same = d.elements.flatMap((e, k) => (e.sideId === d.elements[i].sideId ? [k] : []));
+      const same = d.elements.flatMap((e, k) => (e.sideId === d.elements[i]!.sideId ? [k] : []));
       const pos = same.indexOf(i);
       const target = Math.max(0, Math.min(same.length - 1, to === "front" ? same.length - 1 : to === "back" ? 0 : pos + (to === "up" ? 1 : -1)));
       if (target === pos) return d;
       const elements = [...d.elements];
-      const [el] = elements.splice(i, 1);
-      elements.splice(same[target], 0, el);
+      const el = elements.splice(i, 1)[0]!;
+      elements.splice(same[target]!, 0, el);
       return { ...d, elements };
     });
   const align = (el: CanvasElement, to: "left" | "center" | "right" | "middle") =>
@@ -347,7 +348,7 @@ export const DesignStudio: React.FC = () => {
     setTimeout(() => setAiStage("2/3 Synthesizing Front & Back vector motifs from CetakPro AI Gallery..."), 280);
     setTimeout(() => setAiStage("3/3 Calibrating 300 DPI CMYK plates & 3mm bleed safe zones..."), 560);
     setTimeout(() => {
-      const chosen = explicit || gallery[aiGalleryIdx % gallery.length] || templates[0];
+      const chosen = explicit || gallery[aiGalleryIdx % gallery.length] || templates[0]!;
       if (!explicit && gallery.length > 0) setAiGalleryIdx((aiGalleryIdx + 1) % gallery.length);
       else if (explicit) {
         const found = gallery.findIndex((g) => g.id === explicit.id);
@@ -356,7 +357,7 @@ export const DesignStudio: React.FC = () => {
       const cloned = clone(chosen);
       if (aiPersonalize && aiCompany.trim()) {
         const i = cloned.elements.findIndex((el) => el.sideId === "front" && el.type === "text");
-        if (i >= 0) cloned.elements[i] = { ...cloned.elements[i], content: aiCompany.toUpperCase(), subContent: aiTagline || cloned.elements[i].subContent };
+        if (i >= 0) cloned.elements[i] = { ...cloned.elements[i]!, content: aiCompany.toUpperCase(), subContent: aiTagline || cloned.elements[i]!.subContent };
       }
       const design: DesignTemplate = {
         ...cloned,
@@ -390,8 +391,8 @@ export const DesignStudio: React.FC = () => {
       product: studioProduct,
       design: activeDesign,
       dimensionLabel: `${widthMm}mm × ${heightMm}mm (${sides.length} Sides)`,
-      paperStock: stockOptions[stockIdx].label,
-      finishing,
+      paperStock: stockOptions![stockIdx]!.label,
+      finishing: finishing!,
       quantity,
       totalRm: total,
       deliveryMethod: delivery,
@@ -408,7 +409,7 @@ export const DesignStudio: React.FC = () => {
       cmykVerified: true,
       bleedVerified: showGuides,
       dpiResolution: 300,
-      notes: `Prepared ${sides.length}-side layout on ${stockOptions[stockIdx].label} with ${finishing}. Ready for Admin sign-off.`,
+      notes: `Prepared ${sides.length}-side layout on ${stockOptions![stockIdx]!.label} with ${finishing}. Ready for Admin sign-off.`,
       designSnapshot: activeDesign,
     });
 
@@ -439,9 +440,9 @@ export const DesignStudio: React.FC = () => {
     });
     setHeights((prev) => {
       const keys = Object.keys(next);
-      return keys.length === Object.keys(prev).length && keys.every((k) => Math.abs((prev[k] ?? -1) - next[k]) < 0.05) ? prev : next;
+      return keys.length === Object.keys(prev).length && keys.every((k) => Math.abs((prev[k] ?? -1) - next[k]!) < 0.05) ? prev : next;
     });
-  });
+  }, [activeDesign, sideId, editingId, mode, widthMm, heightMm]);
 
   const toPx = (e: { clientX: number; clientY: number }) => {
     const r = sheet.current!.getBoundingClientRect();
@@ -690,7 +691,7 @@ export const DesignStudio: React.FC = () => {
       stockIdx,
       setStockIdx,
       finishes: finishingOptions,
-      finishing,
+      finishing: finishing!,
       setFinishing,
       quantity,
       setQuantity,
@@ -1024,7 +1025,7 @@ export const DesignStudio: React.FC = () => {
                   <span className="st-page-thumb">
                     <SideCanvas design={activeDesign} sideId={s.id} width={`${Math.min(120, Math.round(46 * presetAspect))}px`} plain />
                   </span>
-                  <span>{sideName(s).split("(")[0].trim()}</span>
+                  <span>{sideName(s).split("(")[0]!.trim()}</span>
                 </button>
               ))}
             </div>
@@ -1075,8 +1076,8 @@ const WEIGHTS: Record<CanvasElement["fontWeight"], number> = { light: 300, norma
 /** In-place editing of a layer's two lines of text, in the layer's own type. */
 function EditableText({ el, onDone }: { el: CanvasElement; onDone: (content: string, subContent: string) => void }) {
   const box = useRef<HTMLDivElement>(null);
-  const main = useRef<HTMLParagraphElement>(null);
-  const sub = useRef<HTMLParagraphElement>(null);
+  const main = useRef<HTMLDivElement>(null);
+  const sub = useRef<HTMLDivElement>(null);
   const done = useRef(false);
   useEffect(() => {
     main.current!.innerText = el.content;
@@ -1095,29 +1096,32 @@ function EditableText({ el, onDone }: { el: CanvasElement; onDone: (content: str
     const clean = (s: string) => s.replace(/\n$/, "").slice(0, 600);
     onDone(clean(main.current.innerText), clean(sub.current.innerText));
   };
+  const handleBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (!box.current?.contains(e.relatedTarget as Node)) finish();
+  };
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      finish();
+    }
+  };
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+  };
   return (
-    <div
-      ref={box}
-      onPointerDown={(e) => e.stopPropagation()}
-      onBlur={(e) => {
-        if (!box.current?.contains(e.relatedTarget as Node)) finish();
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          e.preventDefault();
-          finish();
-        }
-      }}
-      style={{ display: "flex", flexDirection: "column", gap: u(4) }}
-    >
-      <p
+    <div ref={box} style={{ display: "flex", flexDirection: "column", gap: u(4) }}>
+      <div
         ref={main}
         contentEditable="plaintext-only"
         suppressContentEditableWarning
         role="textbox"
         aria-label="Text"
+        tabIndex={0}
         data-placeholder="Type here"
         className="st-editable whitespace-pre-line break-words"
+        onPointerDown={handlePointerDown}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
         style={{
           fontSize: u(el.fontSize),
           fontWeight: WEIGHTS[el.fontWeight] ?? 500,
@@ -1125,14 +1129,18 @@ function EditableText({ el, onDone }: { el: CanvasElement; onDone: (content: str
           lineHeight: el.lineHeight ?? 1.18,
         }}
       />
-      <p
+      <div
         ref={sub}
         contentEditable="plaintext-only"
         suppressContentEditableWarning
         role="textbox"
         aria-label="Second line"
+        tabIndex={0}
         data-placeholder="Second line (optional)"
         className="st-editable whitespace-pre-line break-words"
+        onPointerDown={handlePointerDown}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
         style={{
           fontSize: u(el.subFontSize ?? Math.max(9, el.fontSize - 4)),
           color: el.subColor,
