@@ -1,7 +1,12 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig, defineProject } from "vitest/config";
 
-const alias = { "@": fileURLToPath(new URL("./src", import.meta.url)) };
+// `server-only` throws outside Next's react-server build; tests use its empty stub.
+// Next.js still enforces the real guard when bundling the app.
+const alias = {
+  "@": fileURLToPath(new URL("./src", import.meta.url)),
+  "server-only": fileURLToPath(new URL("./node_modules/server-only/empty.js", import.meta.url)),
+};
 
 export default defineConfig({
   resolve: { alias },
