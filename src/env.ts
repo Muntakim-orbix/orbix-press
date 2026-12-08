@@ -89,7 +89,7 @@ function resolveAppEnv(env: {
 
 export type Env = z.output<typeof envSchema>;
 
-export function parseEnv(input: NodeJS.ProcessEnv = process.env): Env {
+export function parseEnv(input: Readonly<Record<string, string | undefined>> = process.env): Env {
   return envSchema.parse(input);
 }
 
