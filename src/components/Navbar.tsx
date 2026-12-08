@@ -3,14 +3,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { usePress } from "@/context/PressContext";
 import { TRANSLATIONS } from "@/data/translations";
+import { AUTH_TEXT } from "@/data/authTranslations";
+import { initials } from "@/lib/session";
 import { Language, ProductCategory, UserRole } from "@/types/press";
 import {
-  Printer,
   PackageCheck,
   ShieldCheck,
   RotateCcw,
   CheckCircle2,
-  Check,
   ChevronDown,
   Globe,
   LogIn,
@@ -21,6 +21,7 @@ import {
   Home,
   PenTool,
 } from "lucide-react";
+import { BrandLogo } from "./BrandLogo";
 
 type Appearance = "system" | "light" | "dark";
 const THEME_KEY = "cetakpro-theme";
@@ -51,34 +52,24 @@ function useAppearance(): [Appearance, (a: Appearance) => void] {
   return [appearance, setAppearance];
 }
 
-const ROLE_PROFILES: Record<
-  Exclude<UserRole, "guest">,
-  { initials: string; name: string; title: string; tint: string }
-> = {
-  customer: {
-    initials: "AF",
-    name: "Ahmad Faiz",
-    title: "Kopi Kita Roastery Sdn Bhd",
-    tint: "from-emerald-400 to-emerald-600",
-  },
-  admin: {
-    initials: "NH",
-    name: "Nurul Huda",
-    title: "Operations Admin",
-    tint: "from-blue-400 to-blue-600",
-  },
-  design: {
-    initials: "JT",
-    name: "Jason Tan",
-    title: "Pre-Press Designer",
-    tint: "from-purple-400 to-purple-600",
-  },
-  accounts: {
-    initials: "SS",
-    name: "Siti Sarah",
-    title: "Accounts & Billing",
-    tint: "from-amber-400 to-amber-600",
-  },
+/** Whether the page is dark right now: chosen Dark, or Automatic on a dark system. */
+function useIsDark(appearance: Appearance) {
+  const [systemDark, setSystemDark] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    setSystemDark(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return appearance === "dark" || (appearance === "system" && systemDark);
+}
+
+const ROLE_TINTS: Record<Exclude<UserRole, "guest">, string> = {
+  customer: "from-emerald-400 to-emerald-600",
+  admin: "from-blue-400 to-blue-600",
+  design: "from-purple-400 to-purple-600",
+  accounts: "from-amber-400 to-amber-600",
 };
 
 export const Navbar: React.FC = () => {
@@ -86,23 +77,28 @@ export const Navbar: React.FC = () => {
     lang,
     setLang,
     role,
-    setRole,
+    session,
+    signOut,
+    openAuth,
+    openWorkspace,
+    staffView,
     activeView,
     setActiveView,
     studioProduct,
     openStudioWithProduct,
     orders,
     designerSubmissions,
-    setAuthModalOpen,
     resetDemoData,
     toast,
   } = usePress();
 
   const t = TRANSLATIONS[lang];
+  const authText = AUTH_TEXT[lang];
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const [appearance, setAppearance] = useAppearance();
+  const isDark = useIsDark(appearance);
 
   // Keep the document language in sync for screen readers and hyphenation.
   useEffect(() => {
@@ -143,21 +139,22 @@ export const Navbar: React.FC = () => {
     (s) => s.status === "pending_review"
   ).length;
 
-  const roleOptions: { id: UserRole; label: string; dot: string }[] = [
-    { id: "customer", label: t.roles.customer, dot: "bg-emerald-500" },
-    { id: "admin", label: t.roles.admin, dot: "bg-blue-500" },
-    { id: "design", label: t.roles.design, dot: "bg-purple-500" },
-    { id: "accounts", label: t.roles.accounts, dot: "bg-amber-500" },
-    { id: "guest", label: t.roles.guest, dot: "bg-slate-400" },
-  ];
-
   const languages: { code: Language; label: string }[] = [
     { code: "en", label: "EN" },
     { code: "ms", label: "BM" },
     { code: "zh", label: "中文" },
   ];
 
-  const profile = role === "guest" ? null : ROLE_PROFILES[role];
+  const profile =
+    session && role !== "guest"
+      ? {
+          initials: initials(session.name),
+          name: session.name,
+          title: `${t.roles[role]} · ${session.email}`,
+          tint: ROLE_TINTS[role],
+        }
+      : null;
+  const isStaff = session?.isStaff ?? false;
 
   const navItem = (active: boolean) =>
     `press relative shrink-0 px-3 py-1.5 rounded-full text-[13px] transition-colors ${
@@ -205,12 +202,7 @@ export const Navbar: React.FC = () => {
             className="press flex items-center gap-2.5 text-left shrink-0 rounded-xl"
             aria-label={`${t.brandName} — ${t.nav.home}`}
           >
-            <span className="theme-fixed w-8 h-8 rounded-[10px] bg-gradient-to-b from-slate-800 to-slate-950 flex items-center justify-center shadow-apple-sm shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.22)]">
-              <Printer className="w-4 h-4 text-white" strokeWidth={2.2} />
-            </span>
-            <span className="text-[17px] font-semibold tracking-tight text-slate-900">
-              {t.brandName}
-            </span>
+            <BrandLogo compact />
           </button>
 
           {/* Product navigation (desktop) */}
@@ -225,7 +217,7 @@ export const Navbar: React.FC = () => {
 
           {/* Actions */}
           <div className="flex items-center gap-1 shrink-0">
-            {role !== "guest" && (
+            {session && (
               <button
                 onClick={() => setActiveView("customer-portal")}
                 aria-current={activeView === "customer-portal" ? "page" : undefined}
@@ -236,21 +228,16 @@ export const Navbar: React.FC = () => {
                 }`}
               >
                 <PackageCheck className="w-4 h-4" />
-                <span className="hidden md:inline">{t.nav.myOrders}</span>
+                <span className="hidden md:inline lg:hidden xl:inline">{t.nav.myOrders}</span>
                 <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-slate-900/[0.08] text-slate-700 text-[11px] font-semibold tabular-nums inline-flex items-center justify-center">
                   {orders.length}
                 </span>
               </button>
             )}
 
+            {isStaff && (
             <button
-              onClick={() => {
-                if (role === "guest" || role === "customer") {
-                  setRole("admin");
-                } else {
-                  setActiveView("staff-portal");
-                }
-              }}
+              onClick={() => openWorkspace(staffView)}
               aria-current={activeView === "staff-portal" ? "page" : undefined}
               className={`press relative hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-[13px] transition-colors ${
                 activeView === "staff-portal"
@@ -266,13 +253,24 @@ export const Navbar: React.FC = () => {
                 </span>
               )}
             </button>
+            )}
+
+            {/* Day / night */}
+            <button
+              onClick={() => setAppearance(isDark ? "light" : "dark")}
+              aria-label={isDark ? "Switch to day mode" : "Switch to night mode"}
+              title={isDark ? "Day mode" : "Night mode"}
+              className="press w-9 h-9 rounded-full inline-flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-900/[0.05]"
+            >
+              {isDark ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
+            </button>
 
             {/* Account & demo menu */}
             <div className="relative ml-1" ref={menuRef}>
-              {role === "guest" ? (
+              {!profile ? (
                 <div className="flex items-center gap-1">
                   <button
-                    onClick={() => setAuthModalOpen(true)}
+                    onClick={() => openAuth("sign-in")}
                     className="press inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[13px] bg-blue-600 text-white hover:bg-blue-700"
                   >
                     <LogIn className="w-3.5 h-3.5" />
@@ -282,7 +280,7 @@ export const Navbar: React.FC = () => {
                     onClick={() => setMenuOpen((o) => !o)}
                     aria-haspopup="menu"
                     aria-expanded={menuOpen}
-                    aria-label="Demo settings"
+                    aria-label="Settings"
                     className="press w-8 h-8 rounded-full inline-flex items-center justify-center text-slate-500 hover:bg-slate-900/[0.05]"
                   >
                     <ChevronDown className="w-4 h-4" />
@@ -293,12 +291,13 @@ export const Navbar: React.FC = () => {
                   onClick={() => setMenuOpen((o) => !o)}
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
+                  aria-label={`${authText.signedInAs} ${profile.name}`}
                   className="press inline-flex items-center gap-1.5 h-9 pl-1 pr-2 rounded-full hover:bg-slate-900/[0.05]"
                 >
                   <span
-                    className={`w-7 h-7 rounded-full bg-gradient-to-b ${profile!.tint} text-white text-[11px] font-semibold flex items-center justify-center ring-2 ring-white shadow-apple-sm`}
+                    className={`w-7 h-7 rounded-full bg-gradient-to-b ${profile.tint} text-white text-[11px] font-semibold flex items-center justify-center ring-2 ring-white shadow-apple-sm`}
                   >
-                    {profile!.initials}
+                    {profile.initials}
                   </span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-300 ease-spring ${
@@ -330,31 +329,6 @@ export const Navbar: React.FC = () => {
                       </div>
                     </div>
                   )}
-
-                  <div className="px-2 pb-2 pt-1">
-                    <p className="px-2 pt-1 pb-1.5 text-[12px] font-medium text-slate-500">
-                      View demo as
-                    </p>
-                    {roleOptions.map((r) => {
-                      const selected = role === r.id;
-                      return (
-                        <button
-                          key={r.id}
-                          role="menuitemradio"
-                          aria-checked={selected}
-                          onClick={() => {
-                            setRole(r.id);
-                            setMenuOpen(false);
-                          }}
-                          className="w-full flex items-center gap-2.5 px-2 py-2 rounded-lg text-[14px] text-slate-800 hover:bg-slate-900/[0.05] text-left transition-colors"
-                        >
-                          <span className={`w-2 h-2 rounded-full ${r.dot} shrink-0`} />
-                          <span className="flex-1 truncate">{r.label}</span>
-                          {selected && <Check className="w-4 h-4 text-blue-600 shrink-0" />}
-                        </button>
-                      );
-                    })}
-                  </div>
 
                   <div className="hairline-t px-4 py-3 flex items-center justify-between gap-3">
                     <span className="inline-flex items-center gap-1.5 text-[13px] text-slate-600">
@@ -435,11 +409,11 @@ export const Navbar: React.FC = () => {
                       <RotateCcw className="w-4 h-4 text-slate-400" />
                       {t.nav.resetDemo}
                     </button>
-                    {role !== "guest" && (
+                    {session && (
                       <button
                         onClick={() => {
-                          setRole("guest");
                           setMenuOpen(false);
+                          void signOut();
                         }}
                         className="w-full flex items-center gap-2.5 px-2 py-2 rounded-lg text-[14px] text-rose-600 hover:bg-rose-50 text-left transition-colors"
                       >
@@ -468,7 +442,7 @@ export const Navbar: React.FC = () => {
         aria-label="Primary"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 material-bar hairline-t pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-4 h-[52px]">
+        <div className={`grid ${isStaff || !session ? "grid-cols-4" : "grid-cols-3"} h-[52px]`}>
           {(
             [
               {
@@ -492,21 +466,33 @@ export const Navbar: React.FC = () => {
                 label: t.nav.myOrders,
                 icon: <PackageCheck className="w-[22px] h-[22px]" />,
                 active: activeView === "customer-portal",
-                onClick: () => setActiveView("customer-portal"),
+                onClick: () => openWorkspace("customer"),
                 badge: 0,
               },
-              {
-                id: "staff",
-                label: t.nav.staffPortal,
-                icon: <ShieldCheck className="w-[22px] h-[22px]" />,
-                active: activeView === "staff-portal",
-                onClick: () => {
-                  if (role === "guest" || role === "customer") setRole("admin");
-                  else setActiveView("staff-portal");
-                },
-                badge: pendingReviewsCount,
-              },
-            ] as const
+              ...(isStaff
+                ? [
+                    {
+                      id: "staff",
+                      label: t.nav.staffPortal,
+                      icon: <ShieldCheck className="w-[22px] h-[22px]" />,
+                      active: activeView === "staff-portal",
+                      onClick: () => openWorkspace(staffView),
+                      badge: pendingReviewsCount,
+                    },
+                  ]
+                : !session
+                  ? [
+                      {
+                        id: "sign-in",
+                        label: authText.signInTitle,
+                        icon: <LogIn className="w-[22px] h-[22px]" />,
+                        active: false,
+                        onClick: () => openAuth("sign-in"),
+                        badge: 0,
+                      },
+                    ]
+                  : []),
+            ]
           ).map((tab) => (
             <button
               key={tab.id}

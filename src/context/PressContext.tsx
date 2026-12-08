@@ -1,6 +1,17 @@
 "use client";
+// TODO(phase-0): narrow this legacy lookup when the component is refactored.
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useCallback, useContext, useState, useEffect } from "react";
+import { authClient } from "@/lib/auth-client";
+import { AUTH_TEXT } from "@/data/authTranslations";
+import {
+  canOpenWorkspace,
+  legacyRole,
+  staffViewsFor,
+  type SessionUser,
+  type StaffView,
+  type Workspace,
+} from "@/lib/session";
 import {
   Language,
   ProductCategory,
@@ -34,8 +45,20 @@ import {
 interface PressContextType {
   lang: Language;
   setLang: (l: Language) => void;
+  /** Legacy UI role, derived from the server session (never set on the client). */
   role: UserRole;
-  setRole: (r: UserRole) => void;
+  /** The signed-in user from GET /api/v1/me, or null for guests. */
+  session: SessionUser | null;
+  sessionLoading: boolean;
+  refreshSession: () => Promise<SessionUser | null>;
+  signOut: () => Promise<void>;
+  /** Open the sign-in dialog; after signing in, go to `then` if the user may. */
+  openAuth: (mode?: "sign-in" | "sign-up", then?: Workspace) => void;
+  authModalMode: "sign-in" | "sign-up";
+  /** Go to a workspace, asking guests to sign in first. */
+  openWorkspace: (workspace: Workspace) => void;
+  staffView: StaffView;
+  setStaffView: (view: StaffView) => void;
   activeView: ActiveView;
   setActiveView: (v: ActiveView) => void;
   studioProduct: ProductCategory;
@@ -56,6 +79,7 @@ interface PressContextType {
   invoices: Invoice[];
   authModalOpen: boolean;
   setAuthModalOpen: (open: boolean) => void;
+  completeSignIn: (user: SessionUser | null) => void;
   customerProfile: {
     name: string;
     company: string;
@@ -124,7 +148,7 @@ const STAGE_ORDER: OrderStage[] = [
 
 export function createBlankDesign(product: ProductCategory): DesignTemplate {
   const preset =
-    DIMENSION_PRESETS.find((d) => d.product === product) || DIMENSION_PRESETS[0];
+    DIMENSION_PRESETS.find((d) => d.product === product) || DIMENSION_PRESETS[0]!;
   return {
     id: `blank-${product}-${Date.now()}`,
     product,
@@ -145,7 +169,7 @@ export function createBlankDesign(product: ProductCategory): DesignTemplate {
     elements: [
       {
         id: `el-blank-${Date.now()}-1`,
-        sideId: preset.sides[0].id,
+        sideId: preset.sides[0]!.id,
         type: "text",
         x: 15,
         y: 35,
@@ -165,11 +189,16 @@ export function createBlankDesign(product: ProductCategory): DesignTemplate {
 
 export const PressProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLang] = useState<Language>("en");
-  const [role, setRoleState] = useState<UserRole>("customer");
+  const [session, setSession] = useState<SessionUser | null>(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
+  const [authModalMode, setAuthModalMode] = useState<"sign-in" | "sign-up">("sign-in");
+  const [pendingWorkspace, setPendingWorkspace] = useState<Workspace | null>(null);
+  const [staffViewState, setStaffViewState] = useState<StaffView>("admin");
+  const role: UserRole = legacyRole(session);
   const [activeView, setActiveView] = useState<ActiveView>("landing");
   const [studioProduct, setStudioProduct] = useState<ProductCategory>("visiting-card");
   const [studioMode, setStudioMode] = useState<"store" | "ai" | "blank">("store");
-  const [activeDesign, setActiveDesign] = useState<DesignTemplate>(INITIAL_TEMPLATES[0]);
+  const [activeDesign, setActiveDesign] = useState<DesignTemplate>(INITIAL_TEMPLATES[0]!);
 
   const [templates] = useState<DesignTemplate[]>(INITIAL_TEMPLATES);
   const [savedDesigns, setSavedDesigns] = useState<DesignTemplate[]>(INITIAL_SAVED_DESIGNS);
@@ -236,16 +265,73 @@ export const PressProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [orders, savedDesigns, designerSubmissions, quotations, invoices]);
 
-  const setRole = (newRole: UserRole) => {
-    setRoleState(newRole);
-    if (newRole === "admin" || newRole === "design" || newRole === "accounts") {
-      setActiveView("staff-portal");
-      showToast(`Switched to Staff Portal (${newRole.toUpperCase()} Role)`);
-    } else if (newRole === "customer") {
-      showToast("Logged in as Customer: Ahmad Faiz (Kopi Kita Sdn Bhd)");
-    } else {
-      showToast("Switched to Guest Mode");
+  const refreshSession = useCallback(async (): Promise<SessionUser | null> => {
+    try {
+      const res = await fetch("/api/v1/me", { cache: "no-store", credentials: "same-origin" });
+      const body = (await res.json()) as { user: SessionUser | null };
+      setSession(body.user);
+      return body.user;
+    } catch {
+      setSession(null);
+      return null;
+    } finally {
+      setSessionLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    void refreshSession();
+  }, [refreshSession]);
+
+  // Signed-in users see their own name and email on the (still client-side) order forms.
+  useEffect(() => {
+    if (session) setCustomerProfile((p) => ({ ...p, name: session.name, email: session.email }));
+  }, [session]);
+
+  const goToWorkspace = (user: SessionUser | null, workspace: Workspace) => {
+    if (!canOpenWorkspace(user, workspace)) {
+      showToast(AUTH_TEXT[lang].staffOnly);
+      return;
+    }
+    if (workspace === "customer") {
+      setActiveView("customer-portal");
+    } else {
+      setStaffViewState(workspace);
+      setActiveView("staff-portal");
+    }
+  };
+
+  const openAuth = (mode: "sign-in" | "sign-up" = "sign-in", then?: Workspace) => {
+    setAuthModalMode(mode);
+    setPendingWorkspace(then ?? null);
+    setAuthModalOpen(true);
+  };
+
+  /** Called by the AuthModal once Better Auth has signed the user in. */
+  const completeSignIn = (user: SessionUser | null) => {
+    setAuthModalOpen(false);
+    if (user) showToast(AUTH_TEXT[lang].welcome(user.name));
+    if (pendingWorkspace) goToWorkspace(user, pendingWorkspace);
+    setPendingWorkspace(null);
+  };
+
+  const openWorkspace = (workspace: Workspace) => {
+    if (!session) openAuth("sign-in", workspace);
+    else goToWorkspace(session, workspace);
+  };
+
+  const signOut = async () => {
+    await authClient.signOut();
+    setSession(null);
+    if (activeView === "staff-portal" || activeView === "customer-portal") setActiveView("landing");
+    showToast(AUTH_TEXT[lang].signedOut);
+  };
+
+  // A staff user only ever sees views their roles allow.
+  const allowedViews = session ? staffViewsFor(session.roles) : [];
+  const staffView: StaffView = allowedViews.includes(staffViewState) ? staffViewState : (allowedViews[0] ?? "admin");
+  const setStaffView = (view: StaffView) => {
+    if (allowedViews.includes(view)) setStaffViewState(view);
   };
 
   const openStudioWithProduct = (
@@ -414,9 +500,6 @@ export const PressProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
     setInvoices((prev) => [newInvoice, ...prev]);
 
-    if (role === "guest") {
-      setRoleState("customer");
-    }
     showToast(`Order ${orderNum} submitted! Track its live timeline in My Orders.`);
     return newOrder;
   };
@@ -429,7 +512,7 @@ export const PressProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const targetIdx = explicitStage
           ? STAGE_ORDER.indexOf(explicitStage)
           : Math.min(currIdx + 1, STAGE_ORDER.length - 1);
-        const nextStage = STAGE_ORDER[targetIdx];
+        const nextStage = STAGE_ORDER[targetIdx]!;
 
         const updatedTimeline = ord.timeline.map((ev, idx) => {
           if (idx < targetIdx) {
@@ -509,7 +592,7 @@ export const PressProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setEquipmentList((prev) =>
       prev.map((eq) => {
         if (eq.id !== equipmentId) return eq;
-        const nextStatus = cycle[(cycle.indexOf(eq.status) + 1) % cycle.length];
+        const nextStatus = cycle[(cycle.indexOf(eq.status) + 1) % cycle.length]!;
         return {
           ...eq,
           status: nextStatus,
@@ -611,7 +694,16 @@ export const PressProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         lang,
         setLang,
         role,
-        setRole,
+        session,
+        sessionLoading,
+        refreshSession,
+        signOut,
+        openAuth,
+        authModalMode,
+        openWorkspace,
+        completeSignIn,
+        staffView,
+        setStaffView,
         activeView,
         setActiveView,
         studioProduct,
