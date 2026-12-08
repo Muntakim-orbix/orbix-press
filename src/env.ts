@@ -42,7 +42,6 @@ const envSchema = z
     EMAIL_DRIVER: z.enum(["console", "resend", "memory"]).default("console"),
     DB_DRIVER: z.enum(["pglite", "postgres"]).default("pglite"),
     TEST_DATABASE_URL: z.string().min(1).optional(),
-    E2E_PASSWORD: z.string().min(1).optional(),
   })
   .transform((env) => ({ ...env, APP_ENV: resolveAppEnv(env) }))
   .superRefine((env, context) => {
@@ -90,7 +89,9 @@ function resolveAppEnv(env: {
 export type Env = z.output<typeof envSchema>;
 
 export function parseEnv(input: Readonly<Record<string, string | undefined>> = process.env): Env {
-  return envSchema.parse(input);
+  // `KEY=` in a .env file means "not set", as it does for dotenv tooling.
+  const present = Object.fromEntries(Object.entries(input).filter(([, value]) => value !== ""));
+  return envSchema.parse(present);
 }
 
 let cached: Env | undefined;

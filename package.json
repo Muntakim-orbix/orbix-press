@@ -13,10 +13,10 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx scripts/db-migrate.ts",
-    "db:seed": "tsx scripts/seed-demo.ts",
+    "db:migrate": "tsx --conditions=react-server scripts/db-migrate.ts",
+    "db:seed": "tsx --conditions=react-server scripts/seed-demo.ts",
     "db:studio": "drizzle-kit studio",
-    "admin:create": "tsx scripts/admin-create.ts",
+    "admin:create": "tsx --conditions=react-server scripts/admin-create.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

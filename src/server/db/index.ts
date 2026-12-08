@@ -1,4 +1,5 @@
 import "server-only";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import type { ExtractTablesWithRelations, SQL } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT, PgTransaction } from "drizzle-orm/pg-core";
@@ -48,6 +49,8 @@ export async function openPglite(dataDir?: string): Promise<Db> {
   const { btree_gist } = await import("@electric-sql/pglite/contrib/btree_gist");
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");
+  // PGlite creates its data directory but not missing parents (e.g. ".data/" on a fresh checkout).
+  if (dataDir) await mkdir(path.dirname(path.resolve(dataDir)), { recursive: true });
   const client = await PGlite.create({
     ...(dataDir ? { dataDir } : {}),
     extensions: { btree_gist },

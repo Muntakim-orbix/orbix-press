@@ -50,6 +50,13 @@ describe("environment validation (06-PRODUCTION-READINESS.md §2)", () => {
     expect(env.DB_DRIVER).toBe("pglite");
   });
 
+  it("treats empty values (KEY= in a .env file) as unset", () => {
+    const env = parseEnv({ NODE_ENV: "development", APP_ENV: "", SENTRY_DSN: "", DB_DRIVER: "" });
+    expect(env.APP_ENV).toBe("local");
+    expect(env.SENTRY_DSN).toBeUndefined();
+    expect(env.DB_DRIVER).toBe("pglite");
+  });
+
   it("derives the app environment from Vercel when APP_ENV is unset", () => {
     expect(parseEnv({ NODE_ENV: "production", VERCEL_ENV: "preview", ...pick() }).APP_ENV).toBe("preview");
     expect(parseEnv({ NODE_ENV: "development" }).APP_ENV).toBe("local");

@@ -12,8 +12,9 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { ShieldCheck, Globe, CheckCircle2 } from "lucide-react";
 
 export default function HomePage() {
-  const { activeView, setActiveView, openStudioWithProduct, setRole } =
-    usePress();
+  const { activeView, openStudioWithProduct, openWorkspace, session } = usePress();
+  // The staff portal renders only for staff sessions; anyone else sees the landing page.
+  const staffAllowed = session?.isStaff ?? false;
   const mainRef = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
 
@@ -45,10 +46,10 @@ export default function HomePage() {
         key={activeView}
         className="flex-1 animate-fade-in outline-none focus-visible:shadow-none"
       >
-        {activeView === "landing" && <LandingView />}
+        {(activeView === "landing" || (activeView === "staff-portal" && !staffAllowed)) && <LandingView />}
         {activeView === "studio" && <DesignStudio />}
         {activeView === "customer-portal" && <CustomerPortal />}
-        {activeView === "staff-portal" && <StaffPortal />}
+        {activeView === "staff-portal" && staffAllowed && <StaffPortal />}
       </main>
       <AuthModal />
 
@@ -102,27 +103,24 @@ export default function HomePage() {
               <ul className="space-y-2">
                 <li>
                   <button
-                    onClick={() => {
-                      setRole("customer");
-                      setActiveView("customer-portal");
-                    }}
+                    onClick={() => openWorkspace("customer")}
                     className="hover:text-slate-900 hover:underline underline-offset-2"
                   >
                     Order Tracking
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => setRole("admin")} className="hover:text-slate-900 hover:underline underline-offset-2">
+                  <button onClick={() => openWorkspace("admin")} className="hover:text-slate-900 hover:underline underline-offset-2">
                     Operations
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => setRole("design")} className="hover:text-slate-900 hover:underline underline-offset-2">
+                  <button onClick={() => openWorkspace("design")} className="hover:text-slate-900 hover:underline underline-offset-2">
                     Pre-Press
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => setRole("accounts")} className="hover:text-slate-900 hover:underline underline-offset-2">
+                  <button onClick={() => openWorkspace("accounts")} className="hover:text-slate-900 hover:underline underline-offset-2">
                     Billing & SST
                   </button>
                 </li>

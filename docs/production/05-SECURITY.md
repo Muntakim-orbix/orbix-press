@@ -89,6 +89,8 @@ Baseline: **OWASP ASVS 4.0 Level 2** for authentication, session management, acc
 - Gating export behind sign-in is a business control, **not DRM**. Anything rendered in the browser can be screenshotted or extracted with DevTools. The server-side gate protects storage, history and the print-ready PDF assembly.
 - Guest drafts are stored unencrypted in the browser's IndexedDB on that device. The UI says so ("saved on this device").
 - Proof approval by token link proves possession of the email link, not identity. Signed-in approval is preferred, and the evidence (name typed, IP, time) is recorded.
+- **Sign-up reveals whether an email is registered.** Better Auth 1.7 answers a duplicate sign-up with `422 USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL`. This can't be hidden without dropping auto sign-in, and a guest who signs up at Export must get their file straight away (Phase 2). Mitigation: 5 sign-ups per hour per IP (AU-3). Sign-in failures and password-reset requests stay generic and are tested (`tests/integration/auth.test.ts`, `tests/e2e/auth.spec.ts`).
+- **Account provisioning runs just after the user row commits, not in the same transaction.** Better Auth runs `databaseHooks.user.create.after` after commit. `ensureProvisioned` is idempotent (advisory lock), and `loadActor` re-runs it for any user who has no roles, so a crash between the two steps heals on the next request.
 
 ## 4. Incident response (summary; full version in RUNBOOK.md)
 

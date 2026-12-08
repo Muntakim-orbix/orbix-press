@@ -42,7 +42,7 @@ export const CustomerPortal: React.FC = () => {
   const {
     lang,
     role,
-    setRole,
+    openAuth,
     orders,
     savedDesigns,
     templates,
@@ -153,15 +153,14 @@ export const CustomerPortal: React.FC = () => {
               CUSTOMER ACCOUNT ACCESS
             </span>
             <h2 className="text-base sm:text-lg font-extrabold">
-              You are viewing in Guest Mode — Sign in with 1 click to manage
-              your Kopi Kita Sdn Bhd account
+              Sign in or create an account to see your orders and saved designs
             </h2>
           </div>
           <button
-            onClick={() => setRole("customer")}
+            onClick={() => openAuth("sign-in", "customer")}
             className="press px-5 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-black font-semibold text-xs sm:text-sm shrink-0 transition shadow-sm"
           >
-            One-Click Customer Login →
+            Sign in / Create account →
           </button>
         </div>
       )}

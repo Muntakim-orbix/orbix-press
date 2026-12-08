@@ -36,7 +36,7 @@ export const LandingView: React.FC = () => {
     lang,
     openStudioWithProduct,
     setActiveView,
-    setRole,
+    openWorkspace,
     templates,
     orders,
     designerSubmissions,
@@ -205,10 +205,12 @@ export const LandingView: React.FC = () => {
             <button
               type="button"
               onClick={() => setHeroCardSide(heroCardSide === "front" ? "back" : "front")}
-              aria-label={heroCardSide === "front" ? "Show back of card" : "Show front of card"}
               className="theme-fixed relative block w-full text-left [transform-style:preserve-3d] motion-safe:animate-float rounded-[22px]"
             >
+              {/* The card artwork is decorative; the button's name is this text (WCAG 2.5.3). */}
+              <span className="sr-only">{heroCardSide === "front" ? "Show back of card" : "Show front of card"}</span>
               <div
+                aria-hidden="true"
                 className="relative rounded-[22px] overflow-hidden shadow-apple-xl ring-1 ring-black/10 aspect-[90/54] transition-transform duration-700 ease-spring"
               >
                 {heroCard && (
@@ -509,7 +511,7 @@ export const LandingView: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-20 sm:pt-28">
         <h2 className="reveal max-w-3xl text-[32px] sm:text-5xl font-semibold tracking-tighter text-slate-900 leading-[1.08]">
           From proof to doorstep.
-          <span className="text-slate-400"> Every step in view.</span>
+          <span className="text-slate-500"> Every step in view.</span>
         </h2>
 
         <div className="mt-10 sm:mt-14 grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
@@ -533,7 +535,7 @@ export const LandingView: React.FC = () => {
                 <div className="mt-8">
                   <div className="flex items-center justify-between text-[13px] mb-4">
                     <span className="text-slate-300 truncate">
-                      <span className="font-mono text-slate-500 mr-2">{activeOrder.orderNumber}</span>
+                      <span className="font-mono text-slate-400 mr-2">{activeOrder.orderNumber}</span>
                       {activeOrder.designName}
                     </span>
                     <span className="text-slate-400 tabular-nums shrink-0 ml-3">{activeOrderPct}%</span>
@@ -554,7 +556,7 @@ export const LandingView: React.FC = () => {
                           />
                           <span
                             className={`hidden sm:block text-[11px] leading-tight truncate ${
-                              stage.completed || current ? "text-slate-300" : "text-slate-600"
+                              stage.completed || current ? "text-slate-300" : "text-slate-400"
                             }`}
                           >
                             {stageTitle(stage)}
@@ -586,8 +588,8 @@ export const LandingView: React.FC = () => {
               <div className="relative w-full max-w-[240px] aspect-[90/54] rounded-xl bg-gradient-to-br from-slate-100 to-slate-200">
                 <div className="absolute inset-2 border border-dashed border-rose-500 rounded-lg" />
                 <div className="absolute inset-5 border border-dotted border-cyan-500 rounded-md" />
-                <span className="absolute -left-1 top-1/2 -translate-x-full -translate-y-1/2 text-[10px] text-slate-400 pr-1.5 tabular-nums">54</span>
-                <span className="absolute left-1/2 -bottom-1 translate-y-full -translate-x-1/2 text-[10px] text-slate-400 pt-1 tabular-nums">90 mm</span>
+                <span className="absolute -left-1 top-1/2 -translate-x-full -translate-y-1/2 text-[10px] text-slate-600 pr-1.5 tabular-nums">54</span>
+                <span className="absolute left-1/2 -bottom-1 translate-y-full -translate-x-1/2 text-[10px] text-slate-600 pt-1 tabular-nums">90 mm</span>
               </div>
             </div>
           </div>
@@ -608,7 +610,7 @@ export const LandingView: React.FC = () => {
                   key={code}
                   className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50"
                 >
-                  <span className="w-9 text-[11px] font-semibold text-slate-400">{code}</span>
+                  <span className="w-9 text-[11px] font-semibold text-slate-500">{code}</span>
                   <span className="text-[15px] text-slate-800">{text}</span>
                 </div>
               ))}
@@ -625,7 +627,7 @@ export const LandingView: React.FC = () => {
           {/* Billing */}
           <div className="reveal lg:col-span-2 rounded-[28px] bg-white shadow-apple-sm p-7 sm:p-10 grid sm:grid-cols-2 gap-8 items-center">
             <div>
-              <p className="text-[13px] font-semibold text-amber-600">Billing</p>
+              <p className="text-[13px] font-semibold text-amber-700">Billing</p>
               <h3 className="mt-2 text-2xl font-semibold tracking-tight leading-tight text-slate-900">
                 Quotes become SST invoices in a click.
               </h3>
@@ -687,10 +689,7 @@ export const LandingView: React.FC = () => {
               metricLabel: "active orders",
               icon: <Truck className="w-5 h-5" />,
               tint: "bg-emerald-500",
-              action: () => {
-                setRole("customer");
-                setActiveView("customer-portal");
-              },
+              action: () => openWorkspace("customer"),
             },
             {
               title: "Operations",
@@ -699,7 +698,7 @@ export const LandingView: React.FC = () => {
               metricLabel: "presses running",
               icon: <Users className="w-5 h-5" />,
               tint: "bg-blue-600",
-              action: () => setRole("admin"),
+              action: () => openWorkspace("admin"),
             },
             {
               title: "Pre-Press",
@@ -708,7 +707,7 @@ export const LandingView: React.FC = () => {
               metricLabel: "awaiting review",
               icon: <Palette className="w-5 h-5" />,
               tint: "bg-purple-500",
-              action: () => setRole("design"),
+              action: () => openWorkspace("design"),
             },
             {
               title: "Accounts",
@@ -717,7 +716,7 @@ export const LandingView: React.FC = () => {
               metricLabel: "invoices paid",
               icon: <Calculator className="w-5 h-5" />,
               tint: "bg-amber-500",
-              action: () => setRole("accounts"),
+              action: () => openWorkspace("accounts"),
             },
           ].map((ws) => (
             <button

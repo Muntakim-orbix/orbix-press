@@ -38,7 +38,10 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],
-      include: ["src/server/domain/**/*.ts", "src/server/services/**/*.ts", "src/client/**/*.ts"],
+      // Everything server-side plus shared libs; UI components are covered by e2e (03-TESTING §1).
+      include: ["src/server/**/*.ts", "src/lib/**/*.ts", "src/client/**/*.ts", "src/env.ts"],
+      // Schema files are declarations (lazy FK callbacks), checked by db-integrity and auth-schema tests.
+      exclude: ["src/lib/auth-client.ts", "src/server/db/schema/**"],
       thresholds: { lines: 75, branches: 70, functions: 70, statements: 75 },
     },
   },

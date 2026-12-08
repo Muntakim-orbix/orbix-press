@@ -52,7 +52,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Integration tests against Postgres 16
-        run: npm run test -- --project integration --passWithNoTests
+        run: npm run test -- --project integration
         env:
           TEST_DATABASE_URL: postgres://orbix:orbix_test@localhost:5432/orbix_test
 

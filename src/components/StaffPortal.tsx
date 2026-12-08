@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { usePress } from "@/context/PressContext";
 import { TRANSLATIONS } from "@/data/translations";
+import { staffViewsFor } from "@/lib/session";
 import { OrderStage, ProductCategory, WorkCalendarEvent } from "@/types/press";
 import {
   ShieldCheck,
@@ -43,8 +44,9 @@ const ALL_STAGES: { id: OrderStage; label: string }[] = [
 export const StaffPortal: React.FC = () => {
   const {
     lang,
-    role,
-    setRole,
+    session,
+    staffView,
+    setStaffView,
     orders,
     designerSubmissions,
     staffList,
@@ -67,9 +69,9 @@ export const StaffPortal: React.FC = () => {
 
   const t = TRANSLATIONS[lang];
 
-  // Active Staff Role View (defaults to current staff role, or Admin if Customer/Guest clicks in)
-  const activeStaffRole: "admin" | "design" | "accounts" =
-    role === "design" ? "design" : role === "accounts" ? "accounts" : "admin";
+  // The view comes from the session: a staff user sees only the views their roles allow.
+  const activeStaffRole = staffView;
+  const allowedViews = session ? staffViewsFor(session.roles) : [];
 
   // Admin Sub-Tab & Search Filter
   const [adminTab, setAdminTab] = useState<
@@ -220,14 +222,16 @@ export const StaffPortal: React.FC = () => {
               { id: "design", label: "Pre-Press", icon: <Palette className="w-4 h-4" />, badge: 0 },
               { id: "accounts", label: "Accounts", icon: <Calculator className="w-4 h-4" />, badge: 0 },
             ] as const
-          ).map((r) => {
+          )
+            .filter((r) => allowedViews.includes(r.id))
+            .map((r) => {
             const active = activeStaffRole === r.id;
             return (
               <button
                 key={r.id}
                 role="tab"
                 aria-selected={active}
-                onClick={() => setRole(r.id)}
+                onClick={() => setStaffView(r.id)}
                 className={`flex-1 lg:flex-none justify-center inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap transition-all duration-300 ease-spring ${
                   active ? "bg-elevated text-slate-900 shadow-apple-sm" : "text-slate-600 hover:text-slate-900"
                 }`}
