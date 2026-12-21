@@ -1,3 +1,4 @@
+// TODO(phase-0): narrow this legacy lookup when the component is refactored.
 import {
   DimensionPreset,
   DesignTemplate,
@@ -260,7 +261,7 @@ export { INITIAL_TEMPLATES };
 
 export const INITIAL_SAVED_DESIGNS: DesignTemplate[] = [
   {
-    ...INITIAL_TEMPLATES[0],
+    ...INITIAL_TEMPLATES[0]!,
     id: "saved-ai-vc-kopi",
     nameEn: "AI Generated: Kopi Kita Bangsar Flagship Card",
     nameMs: "Janaan AI: Kad Perniagaan Kopi Kita Bangsar",
@@ -271,7 +272,7 @@ export const INITIAL_SAVED_DESIGNS: DesignTemplate[] = [
     createdBy: "Ahmad Faiz (Customer)",
   },
   {
-    ...INITIAL_TEMPLATES[5],
+    ...INITIAL_TEMPLATES[5]!,
     id: "saved-ai-br-ecoworld",
     nameEn: "AI Generated: The Sanctuary @ Bukit Tunku Property Brochure",
     nameMs: "Janaan AI: Risalah Hartanah The Sanctuary Bukit Tunku",
@@ -282,7 +283,7 @@ export const INITIAL_SAVED_DESIGNS: DesignTemplate[] = [
     createdBy: "Ahmad Faiz (Customer)",
   },
   {
-    ...INITIAL_TEMPLATES[8],
+    ...INITIAL_TEMPLATES[8]!,
     id: "saved-ai-cal-2027",
     nameEn: "AI Generated: 2027 Malaysia Skyline & Corporate Desk Calendar",
     nameMs: "Janaan AI: Kalendar Meja Korporat Malaysia 2027",
@@ -293,7 +294,7 @@ export const INITIAL_SAVED_DESIGNS: DesignTemplate[] = [
     createdBy: "Ahmad Faiz (Customer)",
   },
   {
-    ...INITIAL_TEMPLATES[13],
+    ...INITIAL_TEMPLATES[13]!,
     id: "saved-ai-ban-drivethru",
     nameEn: "AI Generated: Kopi Kita Drive-Thru Buy 1 Free 1 Banner",
     nameMs: "Janaan AI: Sepanduk Pandu Lalu Kopi Kita Beli 1 Percuma 1",

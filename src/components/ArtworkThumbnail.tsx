@@ -1,4 +1,5 @@
 "use client";
+// TODO(phase-0): narrow this legacy lookup when the component is refactored.
 
 import React, { useState } from "react";
 import {
@@ -419,7 +420,7 @@ interface ArtworkThumbnailProps {
 export const presetFor = (design: DesignTemplate) =>
   DIMENSION_PRESETS.find((d) => d.id === design.dimensionId) ||
   DIMENSION_PRESETS.find((d) => d.product === design.product) ||
-  DIMENSION_PRESETS[0];
+  DIMENSION_PRESETS[0]!;
 
 /**
  * One printed side, drawn true to proportion with the same element renderer as the Studio canvas.
@@ -444,7 +445,7 @@ export const SideCanvas: React.FC<{
     };
   const sideIdx = preset.sides.findIndex((s) => s.id === sideId);
   const label =
-    preset.sides[sideIdx < 0 ? 0 : sideIdx]?.labelEn.split("(")[0].trim() ||
+    preset.sides[sideIdx < 0 ? 0 : sideIdx]?.labelEn.split("(")[0]!.trim() ||
     sideId.toUpperCase();
 
   return (
